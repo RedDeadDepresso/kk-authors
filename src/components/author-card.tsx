@@ -14,6 +14,11 @@ import {
 } from "@/lib/authors";
 import { memo } from "react";
 
+// Series badges on the banner: a dark, nearly opaque pill with white text and a light
+// border stays readable on any banner, light or grey. Links get a lighter hover.
+const SERIES_BADGE_CLASS =
+  "max-w-full border-white/60 bg-black/75 text-white shadow-sm backdrop-blur-sm [a&]:hover:border-white [a&]:hover:bg-black/90 [a&]:hover:text-white";
+
 // Memoized so unchanged cards don't re-render; banner is a real lazy <img>
 export const AuthorCard = memo(function AuthorCard({
   name,
@@ -134,10 +139,10 @@ export const AuthorCard = memo(function AuthorCard({
             </span>
           )}
           {matchedSeries.length > 0 && (
-            <span className="mt-1 flex flex-wrap gap-1">
+            <span className="mt-1.5 flex flex-wrap gap-1.5">
               {matchedSeries.map(({ key, label, href }) =>
                 href ? (
-                  <Badge key={key} variant="secondary" asChild>
+                  <Badge key={key} variant="outline" className={SERIES_BADGE_CLASS} asChild>
                     <a
                       href={href}
                       target="_blank"
@@ -148,7 +153,7 @@ export const AuthorCard = memo(function AuthorCard({
                     </a>
                   </Badge>
                 ) : (
-                  <Badge key={key} variant="secondary">
+                  <Badge key={key} variant="outline" className={SERIES_BADGE_CLASS}>
                     {label}
                   </Badge>
                 ),
