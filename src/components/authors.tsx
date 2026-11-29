@@ -18,7 +18,7 @@ export function Authors() {
   const seriesInfo = useSeriesInfo();
   const { lang, t } = useLang();
   const filters = useAuthorFilters(authors, favorites, seriesInfo, lang);
-  const { visibleAuthors, labelFor } = filters;
+  const { visibleAuthors, labelFor, series: activeSeries } = filters;
   const { shown, hasMore, sentinelRef } = useInfiniteList(visibleAuthors);
 
   // The open author's name, plus its index in the filtered list when it was opened or last
@@ -106,6 +106,8 @@ export function Authors() {
               isFavorite={favorites.has(a.name)}
               onToggleFavorite={toggleFavorite}
               onOpen={openAuthor}
+              activeSeries={activeSeries}
+              seriesLabel={labelFor}
             />
           ))}
       </div>

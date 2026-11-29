@@ -5,7 +5,13 @@ import { Clapperboard, Crown, Star } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card";
-import { FLAG_ICON_CLASS, telegramTags, type Author } from "@/lib/authors";
+import { Badge } from "@/components/ui/badge";
+import {
+  FLAG_ICON_CLASS,
+  pixivTagUrl,
+  telegramTags,
+  type Author,
+} from "@/lib/authors";
 import { memo } from "react";
 
 // Memoized so unchanged cards don't re-render; banner is a real lazy <img>
@@ -14,6 +20,8 @@ export const AuthorCard = memo(function AuthorCard({
   isRecommended,
   favorited,
   telegram,
+  series,
+  seriesTags,
   icon,
   banner,
   links,
@@ -22,17 +30,25 @@ export const AuthorCard = memo(function AuthorCard({
   isFavorite,
   onToggleFavorite,
   onOpen,
+  activeSeries,
+  seriesLabel,
 }: {
   isFavorite: boolean;
   onToggleFavorite: (name: string) => void;
   /** Called with the author's name when the card is clicked. */
   onOpen: (name: string) => void;
+  /** The series selected in the series filter; the card shows the ones the author has. */
+  activeSeries: string[];
+  /** The name to show for a series (in the chosen language). */
+  seriesLabel: (series: string) => string;
 } & Pick<
   Author,
   | "name"
   | "isRecommended"
   | "favorited"
   | "telegram"
+  | "series"
+  | "seriesTags"
   | "icon"
   | "banner"
   | "links"
@@ -41,6 +57,18 @@ export const AuthorCard = memo(function AuthorCard({
 >) {
   const { t } = useLang();
   const tags = telegramTags(telegram).filter((tag) => tag !== name);
+  // Only while the series filter is active: the selected series this author has, so
+  // there is no need to open the dialog to see why the card matched.
+  const matchedSeries =
+    activeSeries.length === 0
+      ? []
+      : (series ?? [])
+          .filter((key) => key && activeSeries.includes(key))
+          .map((key) => ({
+            key,
+            label: seriesLabel(key),
+            href: pixivTagUrl(links?.pixiv, seriesTags?.[key]),
+          }));
   return (
     <Card
       role="button"
@@ -103,6 +131,28 @@ export const AuthorCard = memo(function AuthorCard({
           {tags.length > 0 && (
             <span className="flex items-center gap-1 text-sm text-white/80">
               {t("card.telegramTags", { tags: tags.join(", ") })}
+            </span>
+          )}
+          {matchedSeries.length > 0 && (
+            <span className="mt-1 flex flex-wrap gap-1">
+              {matchedSeries.map(({ key, label, href }) =>
+                href ? (
+                  <Badge key={key} variant="secondary" asChild>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t("dialog.seriesOnPixiv", { series: label })}
+                    >
+                      {label}
+                    </a>
+                  </Badge>
+                ) : (
+                  <Badge key={key} variant="secondary">
+                    {label}
+                  </Badge>
+                ),
+              )}
             </span>
           )}
         </div>
