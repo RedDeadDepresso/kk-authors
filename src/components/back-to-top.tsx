@@ -1,10 +1,12 @@
 import { cn } from "@/lib/utils";
 import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLang } from "@/components/lang-provider";
 import { useEffect, useState } from "react";
 
 // Floating "back to top" button, shown once the page is scrolled down a bit.
 export function BackToTop() {
+  const { t } = useLang();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 600);
@@ -16,8 +18,8 @@ export function BackToTop() {
     <Button
       type="button"
       size="icon"
-      aria-label="Back to top"
-      title="Back to top"
+      aria-label={t("backToTop")}
+      title={t("backToTop")}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={cn(
         "fixed bottom-6 right-6 z-50 size-12 rounded-full shadow-lg transition-opacity",

@@ -16,9 +16,12 @@ import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import { buttonVariants } from "./ui/button";
 import { Menu } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
+import { LangToggle } from "@/components/lang-toggle";
+import { useLang } from "@/components/lang-provider";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const { t } = useLang();
   const GITHUB_URL = "https://github.com/RedDeadDepresso/kk-authors";
 
   return (
@@ -41,7 +44,8 @@ export function Navbar() {
           </NavigationMenuItem>
 
           {/* mobile */}
-          <span className="flex md:hidden">
+          <span className="flex md:hidden gap-1">
+            <LangToggle />
             <ModeToggle />
 
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -50,7 +54,7 @@ export function Navbar() {
                   className="flex md:hidden h-5 w-5"
                   onClick={() => setIsOpen(true)}
                 >
-                  <span className="sr-only">Menu Icon</span>
+                  <span className="sr-only">{t("nav.menu")}</span>
                 </Menu>
               </SheetTrigger>
 
@@ -95,6 +99,7 @@ export function Navbar() {
               <GitHubLogoIcon className="w-5 h-5" />
             </a>
 
+            <LangToggle />
             <ModeToggle />
           </div>
         </NavigationMenuList>

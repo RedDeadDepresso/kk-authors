@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useLang } from "@/components/lang-provider";
 import { Clapperboard, Crown, Download, Magnet, Star } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ function LinkButton({
   title?: string;
   badge?: string; // small marker on the icon, to tell two buttons with the same icon apart
 }) {
+  const { t } = useLang();
   const [iconFailed, setIconFailed] = useState(false);
   const isMagnet = href.startsWith("magnet:");
   const useLucide = linkKey === "scenes" || iconFailed;
@@ -53,12 +55,12 @@ function LinkButton({
       variant="ghost"
       size="icon"
       className="relative"
-      title={title ?? `${author} on ${label}`}
+      title={title ?? t("card.linkOn", { author, label })}
     >
       <a
         href={href}
         {...(isMagnet ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-        aria-label={`${author} on ${label}`}
+        aria-label={t("card.linkOn", { author, label })}
         {...(telegramQuery ? { "data-kkafio-telegram": telegramQuery } : {})}
       >
         {useLucide ? (
@@ -88,6 +90,7 @@ function LinkButton({
 
 // Several Telegram tags: one button with a menu, one entry per tag.
 function TelegramTagsMenu({ author, tags }: { author: string; tags: string[] }) {
+  const { t } = useLang();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -95,8 +98,8 @@ function TelegramTagsMenu({ author, tags }: { author: string; tags: string[] }) 
           variant="ghost"
           size="icon"
           className="relative"
-          title={`${tags.length} Telegram tags`}
-          aria-label={`${author} Telegram tags`}
+          title={t("card.telegramTagsCount", { count: tags.length })}
+          aria-label={t("card.telegramTagsAria", { author })}
         >
           <img src={iconFor("telegram")} alt="" className="size-5 rounded-sm" />
           <span className="absolute -top-0.5 -right-0.5 rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
@@ -105,7 +108,7 @@ function TelegramTagsMenu({ author, tags }: { author: string; tags: string[] }) 
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Search on Telegram</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("card.searchOnTelegram")}</DropdownMenuLabel>
         {tags.map((tag) => (
           <DropdownMenuItem key={tag} asChild>
             <a
@@ -132,6 +135,7 @@ function DownloadButton({
   author: string;
   downloads: { key: DownloadKey; label: string; href: string }[];
 }) {
+  const { t } = useLang();
   if (downloads.length === 0) return null;
 
   if (downloads.length === 1) {
@@ -141,13 +145,13 @@ function DownloadButton({
         asChild
         variant="ghost"
         size="icon"
-        title={`Download ${author} from ${label}`}
+        title={t("card.downloadFrom", { author, label })}
       >
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Download ${author} from ${label}`}
+          aria-label={t("card.downloadFrom", { author, label })}
         >
           <Download />
         </a>
@@ -162,8 +166,8 @@ function DownloadButton({
           variant="ghost"
           size="icon"
           className="relative"
-          title={`${downloads.length} download links`}
-          aria-label={`Download ${author}`}
+          title={t("card.downloadLinks", { count: downloads.length })}
+          aria-label={t("card.downloadAuthor", { author })}
         >
           <Download />
           <span className="absolute -top-0.5 -right-0.5 rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
@@ -172,7 +176,7 @@ function DownloadButton({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Download</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("card.download")}</DropdownMenuLabel>
         {downloads.map(({ key, label, href }) => (
           <DropdownMenuItem key={key} asChild>
             <a href={href} target="_blank" rel="noopener noreferrer">
@@ -191,12 +195,16 @@ function DownloadButton({
   );
 }
 
+// Series listed on a card; the rest is behind the tooltip and the series filter
+const MAX_SERIES_SHOWN = 3;
+
 // Memoized so unchanged cards don't re-render; banner is a real lazy <img>
 export const AuthorCard = memo(function AuthorCard({
   name,
   isRecommended,
   favorited,
   telegram,
+  series,
   icon,
   banner,
   links,
@@ -204,8 +212,11 @@ export const AuthorCard = memo(function AuthorCard({
   inSceneArchive,
   isFavorite,
   onToggleFavorite,
+  seriesLabel,
 }: {
   isFavorite: boolean;
+  /** The name to show for a series (in the chosen language). */
+  seriesLabel: (series: string) => string;
   onToggleFavorite: (name: string) => void;
 } & Pick<
   Author,
@@ -213,18 +224,22 @@ export const AuthorCard = memo(function AuthorCard({
   | "isRecommended"
   | "favorited"
   | "telegram"
+  | "series"
   | "icon"
   | "banner"
   | "links"
   | "makesScenes"
   | "inSceneArchive"
 >) {
+  const { t } = useLang();
   const available = LINK_BUTTONS.filter(({ key }) => isValidUrl(links?.[key]));
   const downloads = DOWNLOAD_BUTTONS.flatMap(({ key, label }) => {
     const href = links?.download?.[key];
     return isValidUrl(href) ? [{ key, label, href }] : [];
   });
   const tags = telegramTags(telegram).filter((t) => t !== name);
+  const seriesList = (series ?? []).filter(Boolean).map(seriesLabel);
+  const extraSeries = seriesList.length - MAX_SERIES_SHOWN;
   return (
     <Card
       className={cn(
@@ -251,24 +266,36 @@ export const AuthorCard = memo(function AuthorCard({
             {isRecommended && (
               <Crown
                 className={cn("size-5", FLAG_ICON_CLASS.recommended)}
-                aria-label="Recommended"
+                aria-label={t("flag.recommended")}
               />
             )}
             {makesScenes && (
               <Clapperboard
                 className={cn("size-5", FLAG_ICON_CLASS.scenes)}
-                aria-label="Makes scenes"
+                aria-label={t("flag.scenes")}
               />
             )}
           </CardTitle>
           {favorited !== undefined && (
             <span>
-              <span className="font-bold">{favorited}</span> favorites
+              <span className="font-bold">{favorited}</span>{" "}
+              {t("card.favorites")}
             </span>
           )}
           {tags.length > 0 && (
             <span className="flex items-center gap-1 text-sm text-white/80">
-              Telegram: {tags.join(", ")}
+              {t("card.telegramTags", { tags: tags.join(", ") })}
+            </span>
+          )}
+          {seriesList.length > 0 && (
+            <span
+              className="text-sm text-white/80 line-clamp-2"
+              title={seriesList.join(", ")}
+            >
+              {t("card.series", {
+                list: seriesList.slice(0, MAX_SERIES_SHOWN).join(", "),
+              })}
+              {extraSeries > 0 && t("card.seriesMore", { count: extraSeries })}
             </span>
           )}
         </div>
@@ -280,10 +307,10 @@ export const AuthorCard = memo(function AuthorCard({
           aria-pressed={isFavorite}
           aria-label={
             isFavorite
-              ? `Remove ${name} from favorites`
-              : `Add ${name} to favorites`
+              ? t("card.removeFavoriteAria", { name })
+              : t("card.addFavoriteAria", { name })
           }
-          title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          title={isFavorite ? t("card.removeFavorite") : t("card.addFavorite")}
           onClick={() => onToggleFavorite(name)}
         >
           <Star className={cn(isFavorite && FLAG_ICON_CLASS.favorites)} />
@@ -311,7 +338,7 @@ export const AuthorCard = memo(function AuthorCard({
           label="Telegram"
           author={name}
           telegramQuery={name}
-          title={`Search ${name} on Telegram`}
+          title={t("card.searchNameOnTelegram", { name })}
         />
         {tags.length === 1 && (
           <LinkButton
@@ -320,7 +347,7 @@ export const AuthorCard = memo(function AuthorCard({
             label="Telegram"
             author={name}
             telegramQuery={tags[0]}
-            title={`Search ${tags[0]} on Telegram`}
+            title={t("card.searchNameOnTelegram", { name: tags[0] })}
             badge="#"
           />
         )}
@@ -329,7 +356,7 @@ export const AuthorCard = memo(function AuthorCard({
           <LinkButton
             linkKey="scenes"
             href={SCENES_MAGNET_URL}
-            label="Pepper's Scene Archive (magnet)"
+            label={t("card.sceneArchive")}
             author={name}
           />
         )}

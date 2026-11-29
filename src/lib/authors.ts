@@ -32,6 +32,82 @@ export type SortOption = "name" | "-name" | "favorited" | "-favorited";
 export const AUTHORS_URL =
   "https://reddeaddepresso.github.io/kk-author-scraper/indices/author_detailed.json";
 
+export const SERIES_URL =
+  "https://reddeaddepresso.github.io/kk-author-scraper/indices/series.json";
+
+/** Language codes of series.json (the ones AGV uses). */
+export type Lang = "en_us" | "ja_jp" | "zh_cn" | "zh_tw" | "ko_kr" | "ru_ru";
+
+/**
+ * `seriesNames` tells whether series.json (AGV) has series names in the language. Without
+ * them (Korean, Russian) series are shown in English.
+ */
+export const LANGS: {
+  code: Lang;
+  label: string;
+  locale: string;
+  seriesNames: boolean;
+}[] = [
+  { code: "en_us", label: "English", locale: "en", seriesNames: true },
+  { code: "ja_jp", label: "日本語", locale: "ja", seriesNames: true },
+  { code: "zh_cn", label: "简体中文", locale: "zh-CN", seriesNames: true },
+  { code: "zh_tw", label: "繁體中文", locale: "zh-TW", seriesNames: true },
+  { code: "ko_kr", label: "한국어", locale: "ko", seriesNames: false },
+  { code: "ru_ru", label: "Русский", locale: "ru", seriesNames: false },
+];
+
+/** The language for a visitor who has not chosen one: the browser's, when the site has it. */
+export function detectLang(): Lang {
+  for (const tag of navigator.languages ?? [navigator.language]) {
+    const t = tag.toLowerCase();
+    if (t.startsWith("ja")) return "ja_jp";
+    if (t.startsWith("zh")) {
+      return /tw|hk|mo|hant/.test(t) ? "zh_tw" : "zh_cn";
+    }
+    if (t.startsWith("ko")) return "ko_kr";
+    if (t.startsWith("ru")) return "ru_ru";
+    if (t.startsWith("en")) return "en_us";
+  }
+  return "en_us";
+}
+
+/**
+ * The name to show for a series: its name in `lang`, else in English, else the name that
+ * authors.json uses (which is also what the filter selects by).
+ */
+export function seriesLabel(
+  info: SeriesInfo | undefined,
+  name: string,
+  lang: Lang,
+): string {
+  return info?.names?.[lang] || info?.names?.en_us || name;
+}
+
+/** One entry of series.json: a series name (as used in `Author.series`) and what else it is called. */
+export interface SeriesInfo {
+  name: string;
+  /** The series name by language code; only the languages it has a name in. */
+  names: Partial<Record<Lang, string>>;
+  /** Other names that mean it, already normalized with normalizeSearch. */
+  aliases: string[];
+}
+
+/**
+ * Lowercases and drops everything but letters and digits, full-width letters counted as
+ * ASCII. The scraper normalizes the series aliases the same way (normName in pawchive.go),
+ * so "blue archive", "Blue-Archive" and "ｂｌｕｅ archive" all find the same series.
+ */
+export function normalizeSearch(text: string): string {
+  let out = "";
+  for (let ch of text) {
+    const code = ch.codePointAt(0)!;
+    if (code >= 0xff01 && code <= 0xff5e) ch = String.fromCodePoint(code - 0xfee0);
+    ch = ch.toLowerCase();
+    if (/^[\p{L}\p{N}]$/u.test(ch)) out += ch;
+  }
+  return out;
+}
+
 export const PAGE_SIZE = 60;
 
 export type LinkKey = Exclude<keyof Links, "download">;

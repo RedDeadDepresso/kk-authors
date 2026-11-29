@@ -13,7 +13,18 @@ import type { Author } from "@/lib/authors";
  * and `member.php?id=1` all find the same author.
  */
 
-export class FavoritesFileError extends Error {}
+/**
+ * A favorites file that can't be used. `code` says why, so the page can show the message in
+ * its language; `message` is the English text.
+ */
+export class FavoritesFileError extends Error {
+  constructor(
+    readonly code: "invalidJson" | "notFavorites",
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 /** pixiv user id out of `/users/<id>`, `/en/users/<id>` or `member.php?id=<id>`. */
 export function pixivUserId(url: string): string | null {
@@ -45,7 +56,7 @@ export function parseFavoritesFile(text: string): string[] {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new FavoritesFileError("That file is not valid JSON.");
+    throw new FavoritesFileError("invalidJson", "That file is not valid JSON.");
   }
 
   const strings = (v: unknown): string[] =>
@@ -59,6 +70,7 @@ export function parseFavoritesFile(text: string): string[] {
     }
   }
   throw new FavoritesFileError(
+    "notFavorites",
     "That doesn't look like a KKAFIO favorites file (no pixiv or pawchive links).",
   );
 }

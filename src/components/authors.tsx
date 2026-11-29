@@ -7,17 +7,23 @@ import { useAuthorFilters } from "@/hooks/use-author-filters";
 import { useAuthors } from "@/hooks/use-authors";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useInfiniteList } from "@/hooks/use-infinite-list";
+import { useSeriesInfo } from "@/hooks/use-series-info";
+import { useLang } from "@/components/lang-provider";
 
 export function Authors() {
   const { authors, loading, error } = useAuthors();
   const { favorites, toggleFavorite, addFavorites } = useFavorites();
-  const filters = useAuthorFilters(authors, favorites);
-  const { visibleAuthors } = filters;
+  const seriesInfo = useSeriesInfo();
+  const { lang, t } = useLang();
+  const filters = useAuthorFilters(authors, favorites, seriesInfo, lang);
+  const { visibleAuthors, labelFor } = filters;
   const { shown, hasMore, sentinelRef } = useInfiniteList(visibleAuthors);
 
   return (
     <section className="space-y-8">
-      <h2 className="text-3xl lg:text-4xl font-bold text-center">Authors</h2>
+      <h2 className="text-3xl lg:text-4xl font-bold text-center">
+        {t("authors.title")}
+      </h2>
       <AuthorFilters
         filters={filters}
         loading={loading}
@@ -34,13 +40,17 @@ export function Authors() {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {loading && (
           <div className="col-span-full flex justify-center py-24">
-            <Spinner className="size-16" />
+            <Spinner aria-label={t("authors.loading")} className="size-16" />
           </div>
         )}
-        {error && <p className="text-xl text-red-500">{error}</p>}
+        {error && (
+          <p className="text-xl text-red-500">
+            {t("authors.loadError", { detail: error })}
+          </p>
+        )}
         {!loading && !error && visibleAuthors.length === 0 && (
           <p className="text-lg col-span-full text-center">
-            No authors match your search or filters.
+            {t("authors.none")}
           </p>
         )}
         {!error &&
@@ -48,6 +58,7 @@ export function Authors() {
             <AuthorCard
               key={a.name}
               {...a}
+              seriesLabel={labelFor}
               isFavorite={favorites.has(a.name)}
               onToggleFavorite={toggleFavorite}
             />

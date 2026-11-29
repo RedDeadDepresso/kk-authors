@@ -1,3 +1,4 @@
+import { useLang } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import type { Author } from "@/lib/authors";
 import {
@@ -16,21 +17,20 @@ interface FavoritesImportProps {
   onAdd: (names: string[]) => number;
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
 /**
  * "Import favorites": reads a file made by KKAFIO's Export Favorite Authors task
  * and marks the authors it links to as favorites. The file is picked with the
  * button or dropped anywhere on the page. Favorites are only ever added.
  */
 export function FavoritesImport({ authors, loading, onAdd }: FavoritesImportProps) {
+  const { t } = useLang();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
   const importFile = useCallback(
     async (file: File) => {
       if (loading || authors.length === 0) {
-        toast.error("The authors are still loading. Try again in a moment.");
+        toast.error(t("import.stillLoading"));
         return;
       }
       try {
@@ -42,24 +42,26 @@ export function FavoritesImport({ authors, loading, onAdd }: FavoritesImportProp
         const already = names.length - added;
         toast.success(
           names.length === 0
-            ? "None of the links in the file match an author in the list."
-            : `Added ${plural(added, "author")} to your favorites` +
-                (already ? ` (${already} already were)` : "") +
-                ".",
+            ? t("import.noMatch")
+            : already
+              ? t("import.addedAlready", { count: added, already })
+              : t("import.added", { count: added }),
           {
             description:
               unmatchedLinks > 0
-                ? `${plural(unmatchedLinks, "link")} in the file ${unmatchedLinks === 1 ? "is" : "are"} not in the list.`
+                ? t("import.unmatched", { count: unmatchedLinks })
                 : undefined,
           },
         );
       } catch (e) {
         toast.error(
-          e instanceof FavoritesFileError ? e.message : "Could not read that file.",
+          e instanceof FavoritesFileError
+            ? t(e.code === "invalidJson" ? "import.invalidJson" : "import.notFavorites")
+            : t("import.readError"),
         );
       }
     },
-    [authors, loading, onAdd],
+    [authors, loading, onAdd, t],
   );
 
   // Drop a file anywhere on the page. Only file drags are touched, so dragging
@@ -119,16 +121,16 @@ export function FavoritesImport({ authors, loading, onAdd }: FavoritesImportProp
         variant="outline"
         size="sm"
         onClick={() => inputRef.current?.click()}
-        title="Import the favorites file made by KKAFIO's Export Favorite Authors task"
+        title={t("import.title")}
       >
         <Upload />
-        Import favorites
+        {t("import.button")}
       </Button>
 
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6">
           <div className="rounded-xl border-2 border-dashed border-primary px-10 py-16 text-center text-xl font-semibold">
-            Drop the KKAFIO favorites file to import it
+            {t("import.drop")}
           </div>
         </div>
       )}

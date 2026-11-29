@@ -1,11 +1,16 @@
 import {
+  LANGS,
   hasLink,
+  normalizeSearch,
+  seriesLabel,
   telegramTags,
   type Author,
   type FilterKey,
+  type Lang,
+  type SeriesInfo,
   type SortOption,
 } from "@/lib/authors";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 
 export type FlagKey =
   | "recommended"
@@ -23,7 +28,12 @@ const NO_FLAGS: Record<FlagKey, boolean> = {
 };
 
 /** Search, sort and filter state for the author list, plus the filtered result. */
-export function useAuthorFilters(authors: Author[], favorites: Set<string>) {
+export function useAuthorFilters(
+  authors: Author[],
+  favorites: Set<string>,
+  seriesInfo: SeriesInfo[] = [],
+  lang: Lang = "en_us",
+) {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("favorited");
   const [flags, setFlags] = useState(NO_FLAGS);
@@ -32,7 +42,20 @@ export function useAuthorFilters(authors: Author[], favorites: Set<string>) {
   const [linkMode, setLinkMode] = useState<"any" | "all">("any");
   const deferredSearch = useDeferredValue(search);
 
-  // All distinct series names for the series filter
+  const infoByName = useMemo(
+    () => new Map(seriesInfo.map((info) => [info.name, info])),
+    [seriesInfo],
+  );
+
+  // The name shown for a series in the chosen language. The series stay identified by their
+  // authors.json name everywhere (selection, filtering); only the text shown changes.
+  const labelFor = useCallback(
+    (name: string) => seriesLabel(infoByName.get(name), name, lang),
+    [infoByName, lang],
+  );
+
+  // All distinct series (by their authors.json name) for the series filter, sorted by the
+  // name shown, with the rules of the chosen language
   const seriesOptions = useMemo(() => {
     const names = new Set<string>();
     for (const a of authors) {
@@ -40,8 +63,52 @@ export function useAuthorFilters(authors: Author[], favorites: Set<string>) {
         if (name) names.add(name);
       }
     }
-    return [...names].sort((a, b) => a.localeCompare(b));
-  }, [authors]);
+    // series are in English in the languages without series names: sort them as English
+    const chosen = LANGS.find((l) => l.code === lang);
+    const locale = chosen?.seriesNames ? chosen.locale : "en";
+    return [...names].sort((a, b) =>
+      labelFor(a).localeCompare(labelFor(b), locale),
+    );
+  }, [authors, lang, labelFor]);
+
+  // Typing in the series box also finds a series by its names in every language and by its
+  // aliases: each series gets the normalized texts the query is looked for in.
+  const seriesSearch = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const info of seriesInfo) {
+      map.set(
+        info.name,
+        [info.name, ...Object.values(info.names ?? {})]
+          .map(normalizeSearch)
+          .concat(info.aliases ?? []),
+      );
+    }
+    return map;
+  }, [seriesInfo]);
+
+  const seriesFilter = useCallback(
+    (name: string, query: string) => {
+      const q = normalizeSearch(query);
+      if (!q) return true;
+      const texts = seriesSearch.get(name) ?? [normalizeSearch(name)];
+      return texts.some((text) => text.includes(q));
+    },
+    [seriesSearch],
+  );
+
+  // The other names of a series (not the one shown), listed next to it in the dropdown so
+  // it is clear why a search found it
+  const seriesAlt = useCallback(
+    (name: string) => {
+      const shown = labelFor(name);
+      const others = new Set<string>();
+      for (const n of [name, ...Object.values(infoByName.get(name)?.names ?? {})]) {
+        if (n && n !== shown) others.add(n);
+      }
+      return [...others].join(" / ");
+    },
+    [infoByName, labelFor],
+  );
 
   // Only depend on favorites while the filter is on, so starring a card
   // doesn't re-filter the list or reset how far the user has scrolled.
@@ -129,6 +196,9 @@ export function useAuthorFilters(authors: Author[], favorites: Set<string>) {
     series,
     setSeries,
     seriesOptions,
+    seriesFilter,
+    labelFor,
+    seriesAlt,
     linkFilters,
     toggleLinkFilter,
     linkMode,

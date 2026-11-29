@@ -19,7 +19,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLang } from "@/components/lang-provider";
 import type { AuthorFilters, FlagKey } from "@/hooks/use-author-filters";
+import type { TranslationKey } from "@/lib/i18n";
 import {
   DOWNLOAD_BUTTONS,
   FLAG_ICON_CLASS,
@@ -31,30 +33,34 @@ import { Clapperboard, Crown, Hash, Magnet, Star } from "lucide-react";
 import { Fragment } from "react";
 
 // Icons use colors matching the emoji they replace
-const FLAG_BUTTONS: { key: FlagKey; label: string; icon: React.ReactNode }[] = [
+const FLAG_BUTTONS: {
+  key: FlagKey;
+  label: TranslationKey;
+  icon: React.ReactNode;
+}[] = [
   {
     key: "favorites",
-    label: "Favorites",
+    label: "flag.favorites",
     icon: <Star className={FLAG_ICON_CLASS.favorites} />,
   },
   {
     key: "recommended",
-    label: "Recommended",
+    label: "flag.recommended",
     icon: <Crown className={FLAG_ICON_CLASS.recommended} />,
   },
   {
     key: "scenes",
-    label: "Makes scenes",
+    label: "flag.scenes",
     icon: <Clapperboard className={FLAG_ICON_CLASS.scenes} />,
   },
   {
     key: "archive",
-    label: "In scene archive",
+    label: "flag.archive",
     icon: <Magnet className={FLAG_ICON_CLASS.archive} />,
   },
   {
     key: "telegram",
-    label: "Telegram tag",
+    label: "flag.telegram",
     icon: <Hash className={FLAG_ICON_CLASS.telegram} />,
   },
 ];
@@ -115,6 +121,7 @@ export function AuthorFilters({
   loading: boolean;
   totalCount: number;
 }) {
+  const { t } = useLang();
   const seriesAnchor = useComboboxAnchor();
   const {
     search,
@@ -126,6 +133,9 @@ export function AuthorFilters({
     series,
     setSeries,
     seriesOptions,
+    seriesFilter,
+    labelFor,
+    seriesAlt,
     linkFilters,
     toggleLinkFilter,
     linkMode,
@@ -140,8 +150,8 @@ export function AuthorFilters({
       <div className="flex items-center gap-4">
         <Input
           type="search"
-          placeholder="Search by name or alias..."
-          aria-label="Search authors by name or alias"
+          placeholder={t("search.placeholder")}
+          aria-label={t("search.aria")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1"
@@ -151,13 +161,13 @@ export function AuthorFilters({
           onValueChange={(value) => setSortBy(value as SortOption)}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Sort by" />
+            <SelectValue placeholder={t("sort.placeholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="name">A-Z</SelectItem>
-            <SelectItem value="-name">Z-A</SelectItem>
-            <SelectItem value="favorited">Most Popular</SelectItem>
-            <SelectItem value="-favorited">Least Popular</SelectItem>
+            <SelectItem value="name">{t("sort.nameAsc")}</SelectItem>
+            <SelectItem value="-name">{t("sort.nameDesc")}</SelectItem>
+            <SelectItem value="favorited">{t("sort.popular")}</SelectItem>
+            <SelectItem value="-favorited">{t("sort.leastPopular")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -166,6 +176,7 @@ export function AuthorFilters({
         multiple
         autoHighlight
         items={seriesOptions}
+        filter={seriesFilter}
         value={series}
         onValueChange={(value) => setSeries(value)}
       >
@@ -174,22 +185,29 @@ export function AuthorFilters({
             {(values: string[]) => (
               <Fragment>
                 {values.map((value) => (
-                  <ComboboxChip key={value}>{value}</ComboboxChip>
+                  <ComboboxChip key={value}>{labelFor(value)}</ComboboxChip>
                 ))}
                 <ComboboxChipsInput
-                  placeholder={values.length === 0 ? "Filter by series..." : ""}
-                  aria-label="Filter by series"
+                  placeholder={
+                    values.length === 0 ? t("series.placeholder") : ""
+                  }
+                  aria-label={t("series.aria")}
                 />
               </Fragment>
             )}
           </ComboboxValue>
         </ComboboxChips>
         <ComboboxContent anchor={seriesAnchor}>
-          <ComboboxEmpty>No series found.</ComboboxEmpty>
+          <ComboboxEmpty>{t("series.empty")}</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => (
               <ComboboxItem key={item} value={item}>
-                {item}
+                {labelFor(item)}
+                {seriesAlt(item) && (
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    {seriesAlt(item)}
+                  </span>
+                )}
               </ComboboxItem>
             )}
           </ComboboxList>
@@ -197,21 +215,25 @@ export function AuthorFilters({
       </Combobox>
 
       <FilterButtonRow
-        heading="Show only:"
-        options={FLAG_BUTTONS}
+        heading={t("filters.showOnly")}
+        options={FLAG_BUTTONS.map(({ key, label, icon }) => ({
+          key,
+          label: t(label),
+          icon,
+        }))}
         selected={FLAG_BUTTONS.filter(({ key }) => flags[key]).map((f) => f.key)}
         onToggle={(key) => setFlag(key, !flags[key])}
       />
 
       <FilterButtonRow
-        heading="Has link:"
+        heading={t("filters.hasLink")}
         options={LINK_BUTTONS}
         selected={linkFilters}
         onToggle={toggleLinkFilter}
         getIcon={iconFor}
       />
       <FilterButtonRow
-        heading="Has download:"
+        heading={t("filters.hasDownload")}
         options={DOWNLOAD_BUTTONS}
         selected={linkFilters}
         onToggle={toggleLinkFilter}
@@ -223,20 +245,25 @@ export function AuthorFilters({
             size="sm"
             variant="secondary"
             onClick={toggleLinkMode}
-            title="Toggle between matching any or all selected links"
+            title={t("filters.matchTitle")}
           >
-            Match: {linkMode === "any" ? "any (OR)" : "all (AND)"}
+            {linkMode === "any" ? t("filters.matchAny") : t("filters.matchAll")}
           </Button>
         )}
       </FilterButtonRow>
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>
-          {loading ? "" : `${visibleAuthors.length} of ${totalCount} authors`}
+          {loading
+            ? ""
+            : t("filters.count", {
+                shown: visibleAuthors.length,
+                total: totalCount,
+              })}
         </span>
         {hasActiveFilters && (
           <Button type="button" size="sm" variant="ghost" onClick={clearFilters}>
-            Clear filters
+            {t("filters.clear")}
           </Button>
         )}
       </div>
