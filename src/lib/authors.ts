@@ -17,6 +17,11 @@ export interface Author {
   name: string;
   alias: string[];
   series: string[];
+  /**
+   * The pixiv tag the author's works carry for a series (key: the name in `series`). It can
+   * differ from the series name; only series found in the author's pixiv tags are listed.
+   */
+  seriesTags?: Record<string, string>;
   isRecommended: boolean;
   makesScenes: boolean;
   inSceneArchive: boolean;
@@ -109,6 +114,23 @@ export function normalizeSearch(text: string): string {
 }
 
 export const PAGE_SIZE = 60;
+
+/**
+ * The page of an author's pixiv works tagged `tag`: <pixiv author url>/illustrations/<tag>.
+ * The author url is rebuilt from the account id so forms like /en/users/<id> or
+ * member.php?id=<id> work too. Returns undefined without a usable pixiv link or tag.
+ */
+export function pixivTagUrl(
+  pixivUrl: string | undefined,
+  tag: string | undefined,
+): string | undefined {
+  if (!isValidUrl(pixivUrl) || !tag?.trim()) return undefined;
+  const id =
+    /\/users\/(\d+)/.exec(pixivUrl)?.[1] ??
+    /[?&]id=(\d+)/.exec(pixivUrl)?.[1];
+  if (!id) return undefined;
+  return `https://www.pixiv.net/users/${id}/illustrations/${encodeURIComponent(tag.trim())}`;
+}
 
 export type LinkKey = Exclude<keyof Links, "download">;
 export type DownloadKey = keyof DownloadLinks;

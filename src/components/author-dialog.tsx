@@ -10,7 +10,12 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FLAG_ICON_CLASS, telegramTags, type Author } from "@/lib/authors";
+import {
+  FLAG_ICON_CLASS,
+  pixivTagUrl,
+  telegramTags,
+  type Author,
+} from "@/lib/authors";
 import {
   Archive,
   ChevronLeft,
@@ -85,7 +90,12 @@ export function AuthorDialog({
   const canNavigate = total > 1;
   const name = author?.name ?? "";
   const aliases = (author?.alias ?? []).filter(Boolean);
-  const seriesList = (author?.series ?? []).filter(Boolean).map(seriesLabel);
+  // each series with its label and, when pixiv has a tag for it, the link to that tag
+  const seriesItems = (author?.series ?? []).filter(Boolean).map((key) => ({
+    key,
+    label: seriesLabel(key),
+    href: pixivTagUrl(author?.links?.pixiv, author?.seriesTags?.[key]),
+  }));
   const tags = author ? telegramTags(author.telegram) : [];
 
   return (
@@ -186,17 +196,30 @@ export function AuthorDialog({
                 </section>
               )}
 
-              {seriesList.length > 0 && (
+              {seriesItems.length > 0 && (
                 <section className="space-y-1.5">
                   <h3 className="text-sm font-semibold text-muted-foreground">
-                    {t("dialog.series")} ({seriesList.length})
+                    {t("dialog.series")} ({seriesItems.length})
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
-                    {seriesList.map((label) => (
-                      <Badge key={label} variant="secondary">
-                        {label}
-                      </Badge>
-                    ))}
+                    {seriesItems.map(({ key, label, href }) =>
+                      href ? (
+                        <Badge key={key} variant="secondary" asChild>
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={t("dialog.seriesOnPixiv", { series: label })}
+                          >
+                            {label}
+                          </a>
+                        </Badge>
+                      ) : (
+                        <Badge key={key} variant="secondary">
+                          {label}
+                        </Badge>
+                      ),
+                    )}
                   </div>
                 </section>
               )}
