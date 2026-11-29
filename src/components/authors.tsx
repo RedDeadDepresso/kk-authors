@@ -1,6 +1,7 @@
 import { AuthorCard } from "@/components/author-card";
 import { AuthorFilters } from "@/components/author-filters";
 import { BackToTop } from "@/components/back-to-top";
+import { FavoritesImport } from "@/components/favorites-import";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuthorFilters } from "@/hooks/use-author-filters";
 import { useAuthors } from "@/hooks/use-authors";
@@ -9,7 +10,7 @@ import { useInfiniteList } from "@/hooks/use-infinite-list";
 
 export function Authors() {
   const { authors, loading, error } = useAuthors();
-  const { favorites, toggleFavorite } = useFavorites();
+  const { favorites, toggleFavorite, addFavorites } = useFavorites();
   const filters = useAuthorFilters(authors, favorites);
   const { visibleAuthors } = filters;
   const { shown, hasMore, sentinelRef } = useInfiniteList(visibleAuthors);
@@ -22,6 +23,13 @@ export function Authors() {
         loading={loading}
         totalCount={authors.length}
       />
+      <div className="flex justify-end">
+        <FavoritesImport
+          authors={authors}
+          loading={loading}
+          onAdd={addFavorites}
+        />
+      </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {loading && (

@@ -30,6 +30,16 @@ export function useFavorites() {
     });
   }, []);
 
+  /** Marks every name as a favorite (never removes any). Returns how many were new. */
+  const addFavorites = useCallback(
+    (names: string[]): number => {
+      const added = names.filter((n) => !favorites.has(n));
+      if (added.length) setFavorites((prev) => new Set([...prev, ...added]));
+      return added.length;
+    },
+    [favorites],
+  );
+
   // Persist whenever the set changes
   useEffect(() => {
     try {
@@ -48,5 +58,5 @@ export function useFavorites() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  return { favorites, toggleFavorite };
+  return { favorites, toggleFavorite, addFavorites };
 }
