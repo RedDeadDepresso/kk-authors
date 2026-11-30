@@ -36,6 +36,10 @@ const en = {
   "series.aria": "Filter by series",
   "series.empty": "No series found.",
 
+  "character.placeholder": "Filter by character (any language or alias)...",
+  "character.aria": "Filter by character",
+  "character.empty": "No characters found.",
+
   "filters.showOnly": "Show only:",
   "filters.hasLink": "Has link:",
   "filters.hasDownload": "Has download:",
@@ -55,6 +59,8 @@ const en = {
   "card.telegramTags": "Telegram: {tags}",
   "dialog.series": "Series",
   "dialog.seriesOnPixiv": "{series} on Pixiv",
+  "dialog.characters": "Characters",
+  "dialog.characterOnPixiv": "{character} on Pixiv",
   "dialog.aliases": "Also known as",
   "dialog.links": "Links",
   "dialog.prev": "Previous author",
@@ -139,6 +145,10 @@ const ja: Messages = {
   "series.aria": "シリーズで絞り込み",
   "series.empty": "シリーズが見つかりません。",
 
+  "character.placeholder": "キャラクターで絞り込み (どの言語・別名でも可)...",
+  "character.aria": "キャラクターで絞り込み",
+  "character.empty": "キャラクターが見つかりません。",
+
   "filters.showOnly": "絞り込み:",
   "filters.hasLink": "リンクあり:",
   "filters.hasDownload": "ダウンロードあり:",
@@ -158,6 +168,8 @@ const ja: Messages = {
   "card.telegramTags": "Telegram: {tags}",
   "dialog.series": "シリーズ",
   "dialog.seriesOnPixiv": "Pixiv の {series}",
+  "dialog.characters": "キャラクター",
+  "dialog.characterOnPixiv": "Pixiv の {character}",
   "dialog.aliases": "別名",
   "dialog.links": "リンク",
   "dialog.prev": "前の作者",
@@ -225,6 +237,10 @@ const zhCN: Messages = {
   "series.aria": "按系列筛选",
   "series.empty": "未找到系列。",
 
+  "character.placeholder": "按角色筛选 (任意语言或别名)...",
+  "character.aria": "按角色筛选",
+  "character.empty": "未找到角色。",
+
   "filters.showOnly": "仅显示：",
   "filters.hasLink": "有链接：",
   "filters.hasDownload": "有下载：",
@@ -244,6 +260,8 @@ const zhCN: Messages = {
   "card.telegramTags": "Telegram：{tags}",
   "dialog.series": "系列",
   "dialog.seriesOnPixiv": "Pixiv 上的 {series}",
+  "dialog.characters": "角色",
+  "dialog.characterOnPixiv": "Pixiv 上的 {character}",
   "dialog.aliases": "别名",
   "dialog.links": "链接",
   "dialog.prev": "上一位作者",
@@ -309,6 +327,10 @@ const zhTW: Messages = {
   "series.aria": "依系列篩選",
   "series.empty": "找不到系列。",
 
+  "character.placeholder": "依角色篩選 (任意語言或別名)...",
+  "character.aria": "依角色篩選",
+  "character.empty": "找不到角色。",
+
   "filters.showOnly": "僅顯示：",
   "filters.hasLink": "有連結：",
   "filters.hasDownload": "有下載：",
@@ -328,6 +350,8 @@ const zhTW: Messages = {
   "card.telegramTags": "Telegram：{tags}",
   "dialog.series": "系列",
   "dialog.seriesOnPixiv": "Pixiv 上的 {series}",
+  "dialog.characters": "角色",
+  "dialog.characterOnPixiv": "Pixiv 上的 {character}",
   "dialog.aliases": "別名",
   "dialog.links": "連結",
   "dialog.prev": "上一位作者",
@@ -393,6 +417,10 @@ const ko: Messages = {
   "series.aria": "시리즈로 필터",
   "series.empty": "시리즈를 찾을 수 없습니다.",
 
+  "character.placeholder": "캐릭터로 필터 (모든 언어·별칭 가능)...",
+  "character.aria": "캐릭터로 필터",
+  "character.empty": "캐릭터를 찾을 수 없습니다.",
+
   "filters.showOnly": "다음만 표시:",
   "filters.hasLink": "링크 있음:",
   "filters.hasDownload": "다운로드 있음:",
@@ -412,6 +440,8 @@ const ko: Messages = {
   "card.telegramTags": "Telegram: {tags}",
   "dialog.series": "시리즈",
   "dialog.seriesOnPixiv": "Pixiv의 {series}",
+  "dialog.characters": "캐릭터",
+  "dialog.characterOnPixiv": "Pixiv의 {character}",
   "dialog.aliases": "별칭",
   "dialog.links": "링크",
   "dialog.prev": "이전 작가",
@@ -479,6 +509,10 @@ const ru: Messages = {
   "series.aria": "Фильтр по серии",
   "series.empty": "Серии не найдены.",
 
+  "character.placeholder": "Фильтр по персонажу (на любом языке или по псевдониму)...",
+  "character.aria": "Фильтр по персонажу",
+  "character.empty": "Персонажи не найдены.",
+
   "filters.showOnly": "Показать только:",
   "filters.hasLink": "Есть ссылка:",
   "filters.hasDownload": "Есть загрузка:",
@@ -498,6 +532,8 @@ const ru: Messages = {
   "card.telegramTags": "Telegram: {tags}",
   "dialog.series": "Серии",
   "dialog.seriesOnPixiv": "{series} на Pixiv",
+  "dialog.characters": "Персонажи",
+  "dialog.characterOnPixiv": "{character} на Pixiv",
   "dialog.aliases": "Также известен как",
   "dialog.links": "Ссылки",
   "dialog.prev": "Предыдущий автор",

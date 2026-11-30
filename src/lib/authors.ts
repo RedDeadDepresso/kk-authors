@@ -22,6 +22,13 @@ export interface Author {
    * differ from the series name; only series found in the author's pixiv tags are listed.
    */
   seriesTags?: Record<string, string>;
+  /**
+   * Characters found in the author's pixiv tags, named as in characters.json. Omitted when
+   * there are none.
+   */
+  characters?: string[];
+  /** The pixiv tag the author's works carry for a character (key: the name in `characters`). */
+  characterTags?: Record<string, string>;
   isRecommended: boolean;
   makesScenes: boolean;
   inSceneArchive: boolean;
@@ -39,6 +46,9 @@ export const AUTHORS_URL =
 
 export const SERIES_URL =
   "https://reddeaddepresso.github.io/kk-author-scraper/indices/series.json";
+
+export const CHARACTERS_URL =
+  "https://reddeaddepresso.github.io/kk-author-scraper/indices/characters.json";
 
 /** Language codes of series.json (the ones AGV uses). */
 export type Lang = "en_us" | "ja_jp" | "zh_cn" | "zh_tw" | "ko_kr" | "ru_ru";
@@ -95,6 +105,29 @@ export interface SeriesInfo {
   names: Partial<Record<Lang, string>>;
   /** Other names that mean it, already normalized with normalizeSearch. */
   aliases: string[];
+}
+
+/** One entry of characters.json: a character (as named in `Author.characters`) and what else it is called. */
+export interface CharacterInfo {
+  name: string;
+  /** The character's name by language code; only the languages it has a name in. */
+  names: Partial<Record<Lang, string>>;
+  /** Its series, as named in `Author.series`. */
+  series?: string;
+  /** Other names that mean it, already normalized with normalizeSearch. */
+  aliases: string[];
+}
+
+/**
+ * The name to show for a character: its name in `lang`, else in English, else the name that
+ * authors.json uses (which is also what the filter selects by).
+ */
+export function characterLabel(
+  info: CharacterInfo | undefined,
+  name: string,
+  lang: Lang,
+): string {
+  return info?.names?.[lang] || info?.names?.en_us || name;
 }
 
 /**

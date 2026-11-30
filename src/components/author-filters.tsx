@@ -123,6 +123,7 @@ export function AuthorFilters({
 }) {
   const { t } = useLang();
   const seriesAnchor = useComboboxAnchor();
+  const characterAnchor = useComboboxAnchor();
   const {
     search,
     setSearch,
@@ -136,6 +137,12 @@ export function AuthorFilters({
     seriesFilter,
     labelFor,
     seriesAlt,
+    characters,
+    setCharacters,
+    characterOptions,
+    characterFilter,
+    characterLabelFor,
+    characterAlt,
     linkFilters,
     toggleLinkFilter,
     linkMode,
@@ -206,6 +213,51 @@ export function AuthorFilters({
                 {seriesAlt(item) && (
                   <span className="ml-2 text-xs text-muted-foreground">
                     {seriesAlt(item)}
+                  </span>
+                )}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+
+      <Combobox
+        multiple
+        autoHighlight
+        items={characterOptions}
+        filter={characterFilter}
+        limit={100}
+        value={characters}
+        onValueChange={(value) => setCharacters(value)}
+      >
+        <ComboboxChips ref={characterAnchor} className="w-full">
+          <ComboboxValue>
+            {(values: string[]) => (
+              <Fragment>
+                {values.map((value) => (
+                  <ComboboxChip key={value}>
+                    {characterLabelFor(value)}
+                  </ComboboxChip>
+                ))}
+                <ComboboxChipsInput
+                  placeholder={
+                    values.length === 0 ? t("character.placeholder") : ""
+                  }
+                  aria-label={t("character.aria")}
+                />
+              </Fragment>
+            )}
+          </ComboboxValue>
+        </ComboboxChips>
+        <ComboboxContent anchor={characterAnchor}>
+          <ComboboxEmpty>{t("character.empty")}</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {characterLabelFor(item)}
+                {characterAlt(item) && (
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    {characterAlt(item)}
                   </span>
                 )}
               </ComboboxItem>

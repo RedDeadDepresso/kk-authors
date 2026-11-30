@@ -1,10 +1,12 @@
 import {
   LANGS,
   hasLink,
+  characterLabel,
   normalizeSearch,
   seriesLabel,
   telegramTags,
   type Author,
+  type CharacterInfo,
   type FilterKey,
   type Lang,
   type SeriesInfo,
@@ -33,11 +35,13 @@ export function useAuthorFilters(
   favorites: Set<string>,
   seriesInfo: SeriesInfo[] = [],
   lang: Lang = "en_us",
+  characterInfo: CharacterInfo[] = [],
 ) {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("favorited");
   const [flags, setFlags] = useState(NO_FLAGS);
   const [series, setSeries] = useState<string[]>([]);
+  const [characters, setCharacters] = useState<string[]>([]);
   const [linkFilters, setLinkFilters] = useState<FilterKey[]>([]);
   const [linkMode, setLinkMode] = useState<"any" | "all">("any");
   const deferredSearch = useDeferredValue(search);
@@ -110,6 +114,72 @@ export function useAuthorFilters(
     [infoByName, labelFor],
   );
 
+  const charInfoByName = useMemo(
+    () => new Map(characterInfo.map((info) => [info.name, info])),
+    [characterInfo],
+  );
+
+  // The name shown for a character in the chosen language (characters stay identified by
+  // their authors.json name, like series)
+  const characterLabelFor = useCallback(
+    (name: string) => characterLabel(charInfoByName.get(name), name, lang),
+    [charInfoByName, lang],
+  );
+
+  // All distinct characters, sorted by the name shown
+  const characterOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const a of authors) {
+      for (const name of a.characters ?? []) {
+        if (name) names.add(name);
+      }
+    }
+    const chosen = LANGS.find((l) => l.code === lang);
+    const locale = chosen?.seriesNames ? chosen.locale : "en";
+    return [...names].sort((a, b) =>
+      characterLabelFor(a).localeCompare(characterLabelFor(b), locale),
+    );
+  }, [authors, lang, characterLabelFor]);
+
+  // Typing finds a character by its names in every language, its aliases and its series
+  const characterSearch = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const info of characterInfo) {
+      map.set(
+        info.name,
+        [info.name, ...Object.values(info.names ?? {}), info.series ?? ""]
+          .map(normalizeSearch)
+          .concat(info.aliases ?? []),
+      );
+    }
+    return map;
+  }, [characterInfo]);
+
+  const characterFilter = useCallback(
+    (name: string, query: string) => {
+      const q = normalizeSearch(query);
+      if (!q) return true;
+      const texts = characterSearch.get(name) ?? [normalizeSearch(name)];
+      return texts.some((text) => text.includes(q));
+    },
+    [characterSearch],
+  );
+
+  // The series and other names of a character, listed next to it in the dropdown
+  const characterAlt = useCallback(
+    (name: string) => {
+      const info = charInfoByName.get(name);
+      const shown = characterLabelFor(name);
+      const others = new Set<string>();
+      for (const n of [name, ...Object.values(info?.names ?? {})]) {
+        if (n && n !== shown) others.add(n);
+      }
+      const series = info?.series ? labelFor(info.series) : "";
+      return [series, [...others].join(" / ")].filter(Boolean).join(" · ");
+    },
+    [charInfoByName, characterLabelFor, labelFor],
+  );
+
   // Only depend on favorites while the filter is on, so starring a card
   // doesn't re-filter the list or reset how far the user has scrolled.
   const favoritesOnly = flags.favorites ? favorites : null;
@@ -117,6 +187,7 @@ export function useAuthorFilters(
   const visibleAuthors = useMemo(() => {
     const query = deferredSearch.trim().toLowerCase();
     const selectedSeries = new Set(series);
+    const selectedCharacters = new Set(characters);
     return authors
       .filter((a) => {
         if (flags.recommended && !a.isRecommended) return false;
@@ -128,6 +199,11 @@ export function useAuthorFilters(
         if (
           selectedSeries.size > 0 &&
           !a.series?.some((name) => selectedSeries.has(name))
+        )
+          return false;
+        if (
+          selectedCharacters.size > 0 &&
+          !a.characters?.some((name) => selectedCharacters.has(name))
         )
           return false;
         if (linkFilters.length > 0) {
@@ -158,6 +234,7 @@ export function useAuthorFilters(
     flags,
     favoritesOnly,
     series,
+    characters,
     linkFilters,
     linkMode,
     deferredSearch,
@@ -167,6 +244,7 @@ export function useAuthorFilters(
   const hasActiveFilters =
     Object.values(flags).some(Boolean) ||
     series.length > 0 ||
+    characters.length > 0 ||
     linkFilters.length > 0;
 
   function setFlag(key: FlagKey, value: boolean) {
@@ -182,6 +260,7 @@ export function useAuthorFilters(
   function clearFilters() {
     setFlags(NO_FLAGS);
     setSeries([]);
+    setCharacters([]);
     setLinkFilters([]);
     setLinkMode("any");
   }
@@ -199,6 +278,12 @@ export function useAuthorFilters(
     seriesFilter,
     labelFor,
     seriesAlt,
+    characters,
+    setCharacters,
+    characterOptions,
+    characterFilter,
+    characterLabelFor,
+    characterAlt,
     linkFilters,
     toggleLinkFilter,
     linkMode,

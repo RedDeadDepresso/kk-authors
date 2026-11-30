@@ -52,6 +52,7 @@ export function AuthorDialog({
   isFavorite,
   onToggleFavorite,
   seriesLabel,
+  characterLabel,
 }: {
   author: Author | null;
   /** 1-based position among the filtered authors; null if the author no longer matches. */
@@ -63,6 +64,7 @@ export function AuthorDialog({
   isFavorite: boolean;
   onToggleFavorite: (name: string) => void;
   seriesLabel: (series: string) => string;
+  characterLabel: (character: string) => string;
 }) {
   const { t } = useLang();
   const open = author !== null;
@@ -95,6 +97,11 @@ export function AuthorDialog({
     key,
     label: seriesLabel(key),
     href: pixivTagUrl(author?.links?.pixiv, author?.seriesTags?.[key]),
+  }));
+  const characterItems = (author?.characters ?? []).filter(Boolean).map((key) => ({
+    key,
+    label: characterLabel(key),
+    href: pixivTagUrl(author?.links?.pixiv, author?.characterTags?.[key]),
   }));
   const tags = author ? telegramTags(author.telegram) : [];
 
@@ -210,6 +217,34 @@ export function AuthorDialog({
                             target="_blank"
                             rel="noopener noreferrer"
                             title={t("dialog.seriesOnPixiv", { series: label })}
+                          >
+                            {label}
+                          </a>
+                        </Badge>
+                      ) : (
+                        <Badge key={key} variant="secondary">
+                          {label}
+                        </Badge>
+                      ),
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {characterItems.length > 0 && (
+                <section className="space-y-1.5">
+                  <h3 className="text-sm font-semibold text-muted-foreground">
+                    {t("dialog.characters")} ({characterItems.length})
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {characterItems.map(({ key, label, href }) =>
+                      href ? (
+                        <Badge key={key} variant="secondary" asChild>
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={t("dialog.characterOnPixiv", { character: label })}
                           >
                             {label}
                           </a>

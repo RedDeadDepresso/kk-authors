@@ -27,6 +27,8 @@ export const AuthorCard = memo(function AuthorCard({
   telegram,
   series,
   seriesTags,
+  characters,
+  characterTags,
   icon,
   banner,
   links,
@@ -37,6 +39,8 @@ export const AuthorCard = memo(function AuthorCard({
   onOpen,
   activeSeries,
   seriesLabel,
+  activeCharacters,
+  characterLabel,
 }: {
   isFavorite: boolean;
   onToggleFavorite: (name: string) => void;
@@ -46,6 +50,10 @@ export const AuthorCard = memo(function AuthorCard({
   activeSeries: string[];
   /** The name to show for a series (in the chosen language). */
   seriesLabel: (series: string) => string;
+  /** The characters selected in the character filter; the card shows the ones the author has. */
+  activeCharacters: string[];
+  /** The name to show for a character (in the chosen language). */
+  characterLabel: (character: string) => string;
 } & Pick<
   Author,
   | "name"
@@ -54,6 +62,8 @@ export const AuthorCard = memo(function AuthorCard({
   | "telegram"
   | "series"
   | "seriesTags"
+  | "characters"
+  | "characterTags"
   | "icon"
   | "banner"
   | "links"
@@ -73,6 +83,17 @@ export const AuthorCard = memo(function AuthorCard({
             key,
             label: seriesLabel(key),
             href: pixivTagUrl(links?.pixiv, seriesTags?.[key]),
+          }));
+  // Same for the characters: the selected ones this author draws, linked to their pixiv tag
+  const matchedCharacters =
+    activeCharacters.length === 0
+      ? []
+      : (characters ?? [])
+          .filter((key) => key && activeCharacters.includes(key))
+          .map((key) => ({
+            key,
+            label: characterLabel(key),
+            href: pixivTagUrl(links?.pixiv, characterTags?.[key]),
           }));
   return (
     <Card
@@ -148,6 +169,28 @@ export const AuthorCard = memo(function AuthorCard({
                       target="_blank"
                       rel="noopener noreferrer"
                       title={t("dialog.seriesOnPixiv", { series: label })}
+                    >
+                      {label}
+                    </a>
+                  </Badge>
+                ) : (
+                  <Badge key={key} variant="outline" className={SERIES_BADGE_CLASS}>
+                    {label}
+                  </Badge>
+                ),
+              )}
+            </span>
+          )}
+          {matchedCharacters.length > 0 && (
+            <span className="mt-1.5 flex flex-wrap gap-1.5">
+              {matchedCharacters.map(({ key, label, href }) =>
+                href ? (
+                  <Badge key={key} variant="outline" className={SERIES_BADGE_CLASS} asChild>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t("dialog.characterOnPixiv", { character: label })}
                     >
                       {label}
                     </a>

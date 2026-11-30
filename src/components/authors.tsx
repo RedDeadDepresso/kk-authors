@@ -8,6 +8,7 @@ import { useAuthorFilters } from "@/hooks/use-author-filters";
 import { useAuthors } from "@/hooks/use-authors";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useInfiniteList } from "@/hooks/use-infinite-list";
+import { useCharacterInfo } from "@/hooks/use-character-info";
 import { useSeriesInfo } from "@/hooks/use-series-info";
 import { useLang } from "@/components/lang-provider";
 import { useCallback, useState } from "react";
@@ -16,9 +17,22 @@ export function Authors() {
   const { authors, loading, error } = useAuthors();
   const { favorites, toggleFavorite, addFavorites } = useFavorites();
   const seriesInfo = useSeriesInfo();
+  const characterInfo = useCharacterInfo();
   const { lang, t } = useLang();
-  const filters = useAuthorFilters(authors, favorites, seriesInfo, lang);
-  const { visibleAuthors, labelFor, series: activeSeries } = filters;
+  const filters = useAuthorFilters(
+    authors,
+    favorites,
+    seriesInfo,
+    lang,
+    characterInfo,
+  );
+  const {
+    visibleAuthors,
+    labelFor,
+    series: activeSeries,
+    characters: activeCharacters,
+    characterLabelFor,
+  } = filters;
   const { shown, hasMore, sentinelRef } = useInfiniteList(visibleAuthors);
 
   // The open author's name, plus its index in the filtered list when it was opened or last
@@ -108,6 +122,8 @@ export function Authors() {
               onOpen={openAuthor}
               activeSeries={activeSeries}
               seriesLabel={labelFor}
+              activeCharacters={activeCharacters}
+              characterLabel={characterLabelFor}
             />
           ))}
       </div>
@@ -124,6 +140,7 @@ export function Authors() {
         isFavorite={dialogAuthor ? favorites.has(dialogAuthor.name) : false}
         onToggleFavorite={toggleFavorite}
         seriesLabel={labelFor}
+        characterLabel={characterLabelFor}
       />
 
       <BackToTop />
