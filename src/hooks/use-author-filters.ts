@@ -3,6 +3,7 @@ import {
   hasLink,
   characterLabel,
   normalizeSearch,
+  pixivSearchUrl,
   seriesLabel,
   telegramTags,
   type Author,
@@ -247,6 +248,16 @@ export function useAuthorFilters(
     characters.length > 0 ||
     linkFilters.length > 0;
 
+  // Pixiv tags are Japanese: use the Japanese name of each selected series and character,
+  // or the authors.json name when there is none
+  const pixivUrl = useMemo(() => {
+    const tags = [
+      ...series.map((name) => infoByName.get(name)?.names?.ja_jp || name),
+      ...characters.map((name) => charInfoByName.get(name)?.names?.ja_jp || name),
+    ];
+    return pixivSearchUrl([...new Set(tags)]);
+  }, [series, characters, infoByName, charInfoByName]);
+
   function setFlag(key: FlagKey, value: boolean) {
     setFlags((prev) => ({ ...prev, [key]: value }));
   }
@@ -291,6 +302,7 @@ export function useAuthorFilters(
     visibleAuthors,
     hasActiveFilters,
     clearFilters,
+    pixivUrl,
   };
 }
 
