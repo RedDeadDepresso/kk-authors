@@ -48,6 +48,7 @@ const en = {
   "filters.matchAll": "Match: all (AND)",
   "filters.count": "{shown} of {total} authors",
   "filters.clear": "Clear filters",
+  "filters.pixivSearch": "Search on pixiv",
 
   "flag.favorites": "Favorites",
   "flag.recommended": "Recommended",
@@ -157,6 +158,7 @@ const ja: Messages = {
   "filters.matchAll": "一致条件: すべて (AND)",
   "filters.count": "{total} 人中 {shown} 人",
   "filters.clear": "フィルターをクリア",
+  "filters.pixivSearch": "pixivで検索",
 
   "flag.favorites": "お気に入り",
   "flag.recommended": "おすすめ",
@@ -249,6 +251,7 @@ const zhCN: Messages = {
   "filters.matchAll": "匹配：全部 (AND)",
   "filters.count": "共 {total} 位作者，显示 {shown} 位",
   "filters.clear": "清除筛选",
+  "filters.pixivSearch": "在 pixiv 搜索",
 
   "flag.favorites": "收藏",
   "flag.recommended": "推荐",
@@ -339,6 +342,7 @@ const zhTW: Messages = {
   "filters.matchAll": "符合：全部 (AND)",
   "filters.count": "共 {total} 位作者，顯示 {shown} 位",
   "filters.clear": "清除篩選",
+  "filters.pixivSearch": "在 pixiv 搜尋",
 
   "flag.favorites": "收藏",
   "flag.recommended": "推薦",
@@ -429,6 +433,7 @@ const ko: Messages = {
   "filters.matchAll": "일치: 모두 (AND)",
   "filters.count": "작가 {total}명 중 {shown}명",
   "filters.clear": "필터 초기화",
+  "filters.pixivSearch": "pixiv에서 검색",
 
   "flag.favorites": "즐겨찾기",
   "flag.recommended": "추천",
@@ -521,6 +526,7 @@ const ru: Messages = {
   "filters.matchAll": "Совпадение: все (AND)",
   "filters.count": "Авторов: {shown} из {total}",
   "filters.clear": "Сбросить фильтры",
+  "filters.pixivSearch": "Искать на pixiv",
 
   "flag.favorites": "Избранное",
   "flag.recommended": "Рекомендуемые",
