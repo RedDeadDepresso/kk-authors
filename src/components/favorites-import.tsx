@@ -13,8 +13,8 @@ import { toast } from "sonner";
 interface FavoritesImportProps {
   authors: Author[];
   loading: boolean;
-  /** Marks the names as favorites; returns how many were not favorites yet. */
-  onAdd: (names: string[]) => number;
+  /** Marks the ids as favorites; returns how many were not favorites yet. */
+  onAdd: (ids: number[]) => number;
 }
 
 /**
@@ -34,14 +34,14 @@ export function FavoritesImport({ authors, loading, onAdd }: FavoritesImportProp
         return;
       }
       try {
-        const { names, unmatchedLinks } = matchFavorites(
+        const { ids, unmatchedLinks } = matchFavorites(
           authors,
           parseFavoritesFile(await file.text()),
         );
-        const added = onAdd(names);
-        const already = names.length - added;
+        const added = onAdd(ids);
+        const already = ids.length - added;
         toast.success(
-          names.length === 0
+          ids.length === 0
             ? t("import.noMatch")
             : already
               ? t("import.addedAlready", { count: added, already })

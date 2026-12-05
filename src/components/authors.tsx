@@ -35,29 +35,29 @@ export function Authors() {
   } = filters;
   const { shown, hasMore, sentinelRef } = useInfiniteList(visibleAuthors);
 
-  // The open author's name, plus its index in the filtered list when it was opened or last
+  // The open author's id, plus its index in the filtered list when it was opened or last
   // navigated to: if the author stops matching the filters (e.g. unfavorited while only
   // favorites are shown), navigation continues from where it was.
   const [selected, setSelected] = useState<{
-    name: string;
+    id: number;
     index: number;
   } | null>(null);
 
   const openAuthor = useCallback(
-    (name: string) =>
+    (id: number) =>
       setSelected({
-        name,
-        index: visibleAuthors.findIndex((a) => a.name === name),
+        id,
+        index: visibleAuthors.findIndex((a) => a.id === id),
       }),
     [visibleAuthors],
   );
 
   const total = visibleAuthors.length;
   const currentIndex = selected
-    ? visibleAuthors.findIndex((a) => a.name === selected.name)
+    ? visibleAuthors.findIndex((a) => a.id === selected.id)
     : -1;
   const dialogAuthor = selected
-    ? (authors.find((a) => a.name === selected.name) ?? null)
+    ? (authors.find((a) => a.id === selected.id) ?? null)
     : null;
 
   const step = useCallback(
@@ -70,7 +70,7 @@ export function Authors() {
             ? selected.index - 1
             : selected.index;
       const index = (((from + dir) % total) + total) % total;
-      setSelected({ name: visibleAuthors[index].name, index });
+      setSelected({ id: visibleAuthors[index].id, index });
     },
     [selected, currentIndex, total, visibleAuthors],
   );
@@ -115,9 +115,9 @@ export function Authors() {
         {!error &&
           shown.map((a) => (
             <AuthorCard
-              key={a.name}
+              key={a.id}
               {...a}
-              isFavorite={favorites.has(a.name)}
+              isFavorite={favorites.has(a.id)}
               onToggleFavorite={toggleFavorite}
               onOpen={openAuthor}
               activeSeries={activeSeries}
@@ -137,7 +137,7 @@ export function Authors() {
         onPrev={prev}
         onNext={next}
         onClose={close}
-        isFavorite={dialogAuthor ? favorites.has(dialogAuthor.name) : false}
+        isFavorite={dialogAuthor ? favorites.has(dialogAuthor.id) : false}
         onToggleFavorite={toggleFavorite}
         seriesLabel={labelFor}
         characterLabel={characterLabelFor}

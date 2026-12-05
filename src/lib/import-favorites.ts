@@ -76,8 +76,8 @@ export function parseFavoritesFile(text: string): string[] {
 }
 
 export interface FavoritesMatch {
-  /** Names of the authors whose pixiv or pawchive link is in the file. */
-  names: string[];
+  /** Ids of the authors whose pixiv or pawchive link is in the file. */
+  ids: number[];
   /** Links in the file that point at an author in the list. */
   matchedLinks: number;
   /** Links in the file that no author in the list has (or that aren't pixiv/pawchive links). */
@@ -85,24 +85,24 @@ export interface FavoritesMatch {
 }
 
 export function matchFavorites(authors: Author[], links: string[]): FavoritesMatch {
-  const byKey = new Map<string, string[]>();
+  const byKey = new Map<string, number[]>();
   for (const author of authors) {
     for (const url of [author.links?.pixiv, author.links?.pawchive]) {
       const key = linkKey(url);
-      if (key) byKey.set(key, [...(byKey.get(key) ?? []), author.name]);
+      if (key) byKey.set(key, [...(byKey.get(key) ?? []), author.id]);
     }
   }
 
   // Each distinct link counts once, whatever its spelling.
   const keys = new Set(links.map((l) => linkKey(l) ?? `?${l}`));
-  const names = new Set<string>();
+  const ids = new Set<number>();
   let matchedLinks = 0;
   for (const key of keys) {
     const hit = byKey.get(key);
     if (hit) {
       matchedLinks++;
-      hit.forEach((n) => names.add(n));
+      hit.forEach((id) => ids.add(id));
     }
   }
-  return { names: [...names], matchedLinks, unmatchedLinks: keys.size - matchedLinks };
+  return { ids: [...ids], matchedLinks, unmatchedLinks: keys.size - matchedLinks };
 }

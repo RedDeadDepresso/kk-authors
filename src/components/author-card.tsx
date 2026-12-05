@@ -21,6 +21,7 @@ const SERIES_BADGE_CLASS =
 
 // Memoized so unchanged cards don't re-render; banner is a real lazy <img>
 export const AuthorCard = memo(function AuthorCard({
+  id,
   name,
   isRecommended,
   favorited,
@@ -43,9 +44,9 @@ export const AuthorCard = memo(function AuthorCard({
   characterLabel,
 }: {
   isFavorite: boolean;
-  onToggleFavorite: (name: string) => void;
-  /** Called with the author's name when the card is clicked. */
-  onOpen: (name: string) => void;
+  onToggleFavorite: (id: number) => void;
+  /** Called with the author's id when the card is clicked. */
+  onOpen: (id: number) => void;
   /** The series selected in the series filter; the card shows the ones the author has. */
   activeSeries: string[];
   /** The name to show for a series (in the chosen language). */
@@ -56,6 +57,7 @@ export const AuthorCard = memo(function AuthorCard({
   characterLabel: (character: string) => string;
 } & Pick<
   Author,
+  | "id"
   | "name"
   | "isRecommended"
   | "favorited"
@@ -109,13 +111,13 @@ export const AuthorCard = memo(function AuthorCard({
         // out of the card, must not open the dialog
         if (!e.currentTarget.contains(e.target as Node)) return;
         if ((e.target as HTMLElement).closest("a,button")) return;
-        onOpen(name);
+        onOpen(id);
       }}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onOpen(name);
+          onOpen(id);
         }
       }}
     >
@@ -216,7 +218,7 @@ export const AuthorCard = memo(function AuthorCard({
               : t("card.addFavoriteAria", { name })
           }
           title={isFavorite ? t("card.removeFavorite") : t("card.addFavorite")}
-          onClick={() => onToggleFavorite(name)}
+          onClick={() => onToggleFavorite(id)}
         >
           <Star className={cn(isFavorite && FLAG_ICON_CLASS.favorites)} />
         </Button>

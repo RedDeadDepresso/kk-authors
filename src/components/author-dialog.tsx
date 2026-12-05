@@ -62,7 +62,7 @@ export function AuthorDialog({
   onNext: () => void;
   onClose: () => void;
   isFavorite: boolean;
-  onToggleFavorite: (name: string) => void;
+  onToggleFavorite: (id: number) => void;
   seriesLabel: (series: string) => string;
   characterLabel: (character: string) => string;
 }) {
@@ -91,7 +91,7 @@ export function AuthorDialog({
 
   const canNavigate = total > 1;
   const name = author?.name ?? "";
-  const aliases = (author?.alias ?? []).filter(Boolean);
+  const aliases = (author?.aliases ?? []).filter(Boolean);
   // each series with its label and, when pixiv has a tag for it, the link to that tag
   const seriesItems = (author?.series ?? []).filter(Boolean).map((key) => ({
     key,
@@ -170,7 +170,7 @@ export function AuthorDialog({
                   title={
                     isFavorite ? t("card.removeFavorite") : t("card.addFavorite")
                   }
-                  onClick={() => onToggleFavorite(name)}
+                  onClick={() => onToggleFavorite(author.id)}
                 >
                   <Star className={cn(isFavorite && FLAG_ICON_CLASS.favorites)} />
                 </Button>

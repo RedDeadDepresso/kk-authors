@@ -29,14 +29,7 @@ import {
   iconFor,
   type SortOption,
 } from "@/lib/authors";
-import {
-  Clapperboard,
-  Crown,
-  ExternalLink,
-  Hash,
-  Magnet,
-  Star,
-} from "lucide-react";
+import { Clapperboard, Crown, Hash, Magnet, Star } from "lucide-react";
 import { Fragment } from "react";
 
 // Icons use colors matching the emoji they replace
@@ -157,7 +150,6 @@ export function AuthorFilters({
     visibleAuthors,
     hasActiveFilters,
     clearFilters,
-    pixivUrl,
   } = filters;
 
   return (
@@ -321,24 +313,11 @@ export function AuthorFilters({
                 total: totalCount,
               })}
         </span>
-        <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="outline" asChild>
-            <a href={pixivUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink />
-              {t("filters.pixivSearch")}
-            </a>
+        {hasActiveFilters && (
+          <Button type="button" size="sm" variant="ghost" onClick={clearFilters}>
+            {t("filters.clear")}
           </Button>
-          {hasActiveFilters && (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={clearFilters}
-            >
-              {t("filters.clear")}
-            </Button>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

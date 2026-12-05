@@ -3,7 +3,6 @@ import {
   hasLink,
   characterLabel,
   normalizeSearch,
-  pixivSearchUrl,
   seriesLabel,
   telegramTags,
   type Author,
@@ -33,7 +32,7 @@ const NO_FLAGS: Record<FlagKey, boolean> = {
 /** Search, sort and filter state for the author list, plus the filtered result. */
 export function useAuthorFilters(
   authors: Author[],
-  favorites: Set<string>,
+  favorites: Set<number>,
   seriesInfo: SeriesInfo[] = [],
   lang: Lang = "en_us",
   characterInfo: CharacterInfo[] = [],
@@ -196,7 +195,7 @@ export function useAuthorFilters(
         if (flags.archive && !a.inSceneArchive) return false;
         if (flags.telegram && telegramTags(a.telegram).length === 0)
           return false;
-        if (favoritesOnly && !favoritesOnly.has(a.name)) return false;
+        if (favoritesOnly && !favoritesOnly.has(a.id)) return false;
         if (
           selectedSeries.size > 0 &&
           !a.series?.some((name) => selectedSeries.has(name))
@@ -215,7 +214,7 @@ export function useAuthorFilters(
         }
         return (
           a.name.toLowerCase().includes(query) ||
-          (a.alias ?? []).some((alias) => alias.toLowerCase().includes(query))
+          (a.aliases ?? []).some((alias) => alias.toLowerCase().includes(query))
         );
       })
       .sort((a, b) => {
@@ -247,16 +246,6 @@ export function useAuthorFilters(
     series.length > 0 ||
     characters.length > 0 ||
     linkFilters.length > 0;
-
-  // Pixiv tags are Japanese: use the Japanese name of each selected series and character,
-  // or the authors.json name when there is none
-  const pixivUrl = useMemo(() => {
-    const tags = [
-      ...series.map((name) => infoByName.get(name)?.names?.ja_jp || name),
-      ...characters.map((name) => charInfoByName.get(name)?.names?.ja_jp || name),
-    ];
-    return pixivSearchUrl([...new Set(tags)]);
-  }, [series, characters, infoByName, charInfoByName]);
 
   function setFlag(key: FlagKey, value: boolean) {
     setFlags((prev) => ({ ...prev, [key]: value }));
@@ -302,7 +291,6 @@ export function useAuthorFilters(
     visibleAuthors,
     hasActiveFilters,
     clearFilters,
-    pixivUrl,
   };
 }
 

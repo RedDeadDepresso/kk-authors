@@ -14,8 +14,10 @@ export interface Links {
 }
 
 export interface Author {
+  /** Stays the same from run to run, so it identifies the author (favorites are saved by it). */
+  id: number;
   name: string;
-  alias: string[];
+  aliases: string[];
   series: string[];
   /**
    * The pixiv tag the author's works carry for a series (key: the name in `series`). It can
@@ -144,18 +146,6 @@ export function normalizeSearch(text: string): string {
     if (/^[\p{L}\p{N}]$/u.test(ch)) out += ch;
   }
   return out;
-}
-
-/** The pixiv tag every character card of Koikatsu carries; always part of the pixiv search. */
-export const PIXIV_BASE_TAG = "キャラ配布(コイカツ)";
-
-/**
- * The pixiv artwork search (tag mode, all-ages) for the given tags. Pixiv separates several
- * tags in the query with a space, which means all of them have to match.
- */
-export function pixivSearchUrl(tags: string[]): string {
-  const query = encodeURIComponent([...tags, PIXIV_BASE_TAG].join(" "));
-  return `https://www.pixiv.net/search?q=${query}&s_mode=tag&type=artwork&r=1`;
 }
 
 export const PAGE_SIZE = 60;

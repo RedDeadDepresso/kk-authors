@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 
 const STORAGE_KEY = "kk-authors:favorites";
 
-function readFavorites(): Set<string> {
+function readFavorites(): Set<number> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return new Set(
       Array.isArray(parsed)
-        ? parsed.filter((v): v is string => typeof v === "string")
+        ? parsed.filter((v): v is number => Number.isInteger(v))
         : [],
     );
   } catch {
@@ -17,23 +17,23 @@ function readFavorites(): Set<string> {
   }
 }
 
-/** Favorite author names, persisted in localStorage and synced across tabs. */
+/** Favorite author ids, persisted in localStorage and synced across tabs. */
 export function useFavorites() {
-  const [favorites, setFavorites] = useState<Set<string>>(readFavorites);
+  const [favorites, setFavorites] = useState<Set<number>>(readFavorites);
 
-  const toggleFavorite = useCallback((name: string) => {
+  const toggleFavorite = useCallback((id: number) => {
     setFavorites((prev) => {
       const next = new Set(prev);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   }, []);
 
-  /** Marks every name as a favorite (never removes any). Returns how many were new. */
+  /** Marks every id as a favorite (never removes any). Returns how many were new. */
   const addFavorites = useCallback(
-    (names: string[]): number => {
-      const added = names.filter((n) => !favorites.has(n));
+    (ids: number[]): number => {
+      const added = ids.filter((id) => !favorites.has(id));
       if (added.length) setFavorites((prev) => new Set([...prev, ...added]));
       return added.length;
     },
